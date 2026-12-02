@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Carbon Credit Wallet</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f0f7f2;color:#183b2a}
+header{background:#14532d;color:white;text-align:center;padding:22px}
+nav{background:#166534;padding:14px;display:flex;justify-content:center;flex-wrap:wrap;gap:15px}
+nav a{color:white;text-decoration:none;font-weight:bold}
+.container{max-width:900px;margin:25px auto;padding:15px}
+.card{background:white;padding:22px;border-radius:12px;margin-bottom:20px;box-shadow:0 3px 12px #0001}
+.balance{background:#dcfce7;padding:20px;border-radius:10px}
+.amount{font-size:32px;font-weight:bold;color:#166534}
+input,select,button{width:100%;padding:12px;margin-top:10px;border:1px solid #ccd8cf;border-radius:7px;font-size:15px}
+button{background:#15803d;color:white;border:0;cursor:pointer;font-weight:bold}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px;border-bottom:1px solid #ddd}
+.small{font-size:13px;color:#647067}
+</style>
+</head>
+<body>
+<header>
+<h1>💰 Carbon Credit Wallet</h1>
+<p>Wallet Overview & Transaction History</p>
+</header>
+<nav>
+<a href="index.html">Dashboard</a>
+<a href="projects.html">Projects</a>
+<a href="verification.html">Verification</a>
+<a href="wallet.html">Wallet</a>
+<a href="portfolio.html">Portfolio</a>
+<a href="help.html">Help</a>
+</nav>
+<div class="container">
+<div class="card">
+<h2>My Wallet</h2>
+<div class="balance">
+<p>Demo Wallet Balance</p>
+<div class="amount" id="balance">₹0.00</div>
+<p class="small">Demo balance only — not real money.</p>
+</div>
+</div>
+
+<div class="card">
+<h2>➕ Add Demo Transaction</h2>
+<form id="transactionForm">
+<select id="type" required>
+<option value="Credit">Demo Credit</option>
+<option value="Debit">Demo Debit</option>
+</select>
+<input id="description" placeholder="Transaction description" required>
+<input id="amount" type="number" min="1" step="0.01" placeholder="Amount (₹)" required>
+<button type="submit">Add Transaction</button>
+</form>
+<p class="small">This is a local demo. It does not deposit or transfer actual money.</p>
+</div>
+
+<div class="card">
+<h2>📋 Transaction History</h2>
+<div style="overflow-x:auto">
+<table>
+<thead><tr><th>Type</th><th>Description</th><th>Amount</th><th>Date</th></tr></thead>
+<tbody id="history"></tbody>
+</table>
+</div>
+<p id="empty">No transactions yet.</p>
+</div>
+</div>
+
+<script>
+let transactions=[];
+try{
+transactions=JSON.parse(localStorage.getItem("carbonWalletTransactions")||"[]");
+if(!Array.isArray(transactions))transactions=[];
+}catch(e){transactions=[];}
+
+function render(){
+let balance=0;
+const history=document.getElementById("history");
+history.replaceChildren();
+
+transactions.forEach(function(t){
+balance += t.type==="Credit" ? t.amount : -t.amount;
+
+const row=document.createElement("tr");
+[t.type,t.description,(t.type==="Credit"?"+":"-")+"₹"+t.amount.toFixed(2),t.date]
+.forEach(function(value){
+const cell=document.createElement("td");
+cell.textContent=value;
+row.appendChild(cell);
+});
+history.appendChild(row);
+});
+
+document.getElementById("balance").textContent=
+"₹"+balance.toFixed(2);
+document.getElementById("empty").hidden=transactions.length>0;
+}
+
+document.getElementById("transactionForm").addEventListener("submit",function(e){
+e.preventDefault();
+
+const type=document.getElementById("type").value;
+const description=document.getElementById("description").value.trim();
+const amount=Number(document.getElementById("amount").value);
+
+if(!description||!Number.isFinite(amount)||amount<=0){
+alert("Enter valid transaction details.");
+return;
+}
+
+const balance=transactions.reduce(function(total,t){
+return total+(t.type==="Credit"?t.amount:-t.amount);
+},0);
+
+if(type==="Debit"&&amount>balance){
+alert("Insufficient demo balance.");
+return;
+}
+
+transactions.unshift({
+type:type,
+description:description,
+amount:amount,
+date:new Date().toLocaleDateString()
+});
+
+localStorage.setItem("carbonWalletTransactions",JSON.stringify(transactions));
+render();
+this.reset();
+alert("Demo transaction added!");
+});
+
+render();
+</script>
+</body>
+</html>

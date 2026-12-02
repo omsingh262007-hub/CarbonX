@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Carbon Portfolio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f0f7f1;color:#183b27}
+header{background:#14532d;color:white;padding:20px;text-align:center}
+nav{background:#166534;padding:12px;text-align:center}
+nav a{color:white;text-decoration:none;margin:8px;font-weight:bold}
+.container{max-width:900px;margin:25px auto;padding:15px}
+.card{background:white;padding:22px;margin-bottom:18px;border-radius:12px;box-shadow:0 3px 12px #0001}
+h2{color:#166534}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px}
+.stat{background:#e0f2e5;padding:20px;border-radius:10px;text-align:center}
+.number{font-size:28px;font-weight:bold;color:#166534}
+button{background:#166534;color:white;border:0;padding:11px 18px;border-radius:6px;cursor:pointer}
+input{padding:10px;width:100%;margin:8px 0;border:1px solid #bbb;border-radius:6px}
+li{margin:10px 0}
+footer{text-align:center;padding:20px;color:#555}
+</style>
+</head>
+<body>
+
+<header>
+<h1>My Carbon Portfolio</h1>
+<p>Track your carbon credit activities</p>
+</header>
+
+<nav>
+<a href="index.html">Dashboard</a>
+<a href="projects.html">Projects</a>
+<a href="verification.html">Verification</a>
+<a href="wallet.html">Wallet</a>
+<a href="portfolio.html">Portfolio</a>
+<a href="help.html">Help</a>
+</nav>
+
+<div class="container">
+
+<div class="card">
+<h2>Portfolio Overview</h2>
+<div class="stats">
+<div class="stat">
+<p>Total Projects</p>
+<div class="number" id="projectCount">0</div>
+</div>
+<div class="stat">
+<p>Available Credits</p>
+<div class="number" id="creditCount">0</div>
+</div>
+<div class="stat">
+<p>Verification Requests</p>
+<div class="number" id="requestCount">0</div>
+</div>
+</div>
+</div>
+
+<div class="card">
+<h2>Add Portfolio Entry</h2>
+<p>Apne carbon credits ka record yahan add karo.</p>
+<form id="portfolioForm">
+<label>Project Name</label>
+<input id="projectName" type="text" placeholder="Project name" required>
+
+<label>Carbon Credits (tonnes)</label>
+<input id="credits" type="number" min="0.01" step="0.01" placeholder="Enter credits" required>
+
+<button type="submit">Add Entry</button>
+</form>
+</div>
+
+<div class="card">
+<h2>My Portfolio Entries</h2>
+<ul id="portfolioList"></ul>
+<p id="emptyMessage">Abhi koi entry nahi hai.</p>
+</div>
+
+</div>
+
+<footer>Carbon Credit Platform | Demo Portfolio</footer>
+
+<script>
+const KEY = "carbonPortfolioEntries";
+
+function getEntries(){
+  return JSON.parse(localStorage.getItem(KEY) || "[]");
+}
+
+function saveEntries(entries){
+  localStorage.setItem(KEY, JSON.stringify(entries));
+}
+
+function renderPortfolio(){
+  const entries = getEntries();
+  const list = document.getElementById("portfolioList");
+  list.innerHTML = "";
+
+  document.getElementById("emptyMessage").style.display =
+    entries.length ? "none" : "block";
+
+  entries.forEach((entry, index) => {
+    const li = document.createElement("li");
+    li.textContent = entry.name + " — " + entry.credits + " tonnes ";
+
+    const btn = document.createElement("button");
+    btn.textContent = "Delete";
+    btn.type = "button";
+    btn.onclick = function(){
+      const updated = getEntries();
+      updated.splice(index, 1);
+      saveEntries(updated);
+      renderPortfolio();
+    };
+
+    li.appendChild(btn);
+    list.appendChild(li);
+  });
+
+  document.getElementById("projectCount").textContent = entries.length;
+
+  const total = entries.reduce(
+    (sum, entry) => sum + Number(entry.credits), 0
+  );
+  document.getElementById("creditCount").textContent = total.toFixed(2);
+
+  const requests = JSON.parse(
+    localStorage.getItem("carbonVerificationRequests") || "[]"
+  );
+  document.getElementById("requestCount").textContent = requests.length;
+}
+
+document.getElementById("portfolioForm").addEventListener("submit", function(e){
+  e.preventDefault();
+
+  const name = document.getElementById("projectName").value.trim();
+  const credits = Number(document.getElementById("credits").value);
+
+  if(!name || !Number.isFinite(credits) || credits <= 0){
+    alert("Sahi project name aur credits enter karo.");
+    return;
+  }
+
+  const entries = getEntries();
+  entries.push({name: name, credits: credits});
+  saveEntries(entries);
+
+  this.reset();
+  renderPortfolio();
+  alert("Portfolio entry add ho gayi!");
+});
+
+renderPortfolio();
+</script>
+
+</body>
+</html>

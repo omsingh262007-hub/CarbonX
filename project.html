@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carbon Credit - Projects</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f0f7f2;
+            color: #183b2a;
+        }
+
+        header {
+            background: #14532d;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        nav {
+            background: #166534;
+            padding: 14px;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 18px;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        nav a:hover {
+            color: #bbf7d0;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 25px auto;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #00000010;
+        }
+
+        input, select, textarea, button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 10px;
+            border: 1px solid #cbd5ce;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+
+        button {
+            background: #15803d;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #166534;
+        }
+
+        .project {
+            border: 1px solid #d9e7dc;
+            border-radius: 9px;
+            padding: 15px;
+            margin-top: 12px;
+        }
+
+        .status {
+            color: #15803d;
+            font-weight: bold;
+        }
+
+        @media (max-width: 600px) {
+            nav {
+                gap: 12px;
+            }
+
+            .container {
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>🌱 Carbon Credit Projects</h1>
+    <p>Manage and track your green projects</p>
+</header>
+
+<nav>
+    <a href="index.html">Dashboard</a>
+    <a href="project.html">Projects</a>
+    <a href="verification.html">Verification</a>
+    <a href="wallet.html">Wallet</a>
+    <a href="portfolio.html">Portfolio</a>
+    <a href="help.html">Help</a>
+</nav>
+
+<div class="container">
+
+    <div class="card">
+        <h2>➕ Add New Project</h2>
+
+        <form id="projectForm">
+            <input id="projectName" type="text"
+                placeholder="Project Name" required>
+
+            <select id="projectType" required>
+                <option value="">Select Project Type</option>
+                <option>Tree Plantation</option>
+                <option>Solar Energy</option>
+                <option>Wind Energy</option>
+                <option>Waste Management</option>
+                <option>Other</option>
+            </select>
+
+            <input id="projectLocation" type="text"
+                placeholder="Project Location" required>
+
+            <textarea id="projectDescription"
+                placeholder="Project Description" required></textarea>
+
+            <button type="submit">Add Project</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2>📋 My Projects</h2>
+        <div id="projectList">
+            <p>No projects added yet.</p>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    const form = document.getElementById("projectForm");
+    const projectList = document.getElementById("projectList");
+
+    let projects = [];
+
+    try {
+        projects = JSON.parse(
+            localStorage.getItem("carbonProjects") || "[]"
+        );
+
+        if (!Array.isArray(projects)) projects = [];
+    } catch (error) {
+        projects = [];
+    }
+
+    function displayProjects() {
+        projectList.replaceChildren();
+
+        if (projects.length === 0) {
+            projectList.textContent = "No projects added yet.";
+            return;
+        }
+
+        projects.forEach(function(project) {
+            const card = document.createElement("div");
+            card.className = "project";
+
+            const title = document.createElement("h3");
+            title.textContent = project.name;
+
+            const type = document.createElement("p");
+            type.textContent = "Type: " + project.type;
+
+            const location = document.createElement("p");
+            location.textContent = "Location: " + project.location;
+
+            const description = document.createElement("p");
+            description.textContent = project.description;
+
+            const status = document.createElement("p");
+            status.className = "status";
+            status.textContent = "Status: Pending Verification";
+
+            card.append(title, type, location, description, status);
+            projectList.appendChild(card);
+        });
+    }
+
+    form.addEventListener("submit", function(event) {
+        event.preventDefault();
+
+        const project = {
+            name: document.getElementById("projectName").value.trim(),
+            type: document.getElementById("projectType").value,
+            location: document.getElementById("projectLocation").value.trim(),
+            description: document.getElementById("projectDescription").value.trim()
+        };
+
+        if (!project.name || !project.location || !project.description) {
+            alert("Please fill in all fields.");
+            return;
+        }
+
+        projects.push(project);
+        localStorage.setItem("carbonProjects", JSON.stringify(projects));
+
+        displayProjects();
+        form.reset();
+
+        alert("Project added successfully!");
+    });
+
+    displayProjects();
+</script>
+
+</body>
+</html>

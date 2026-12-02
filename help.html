@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Help Center - Carbon Credit</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f0f7f1;color:#183b27}
+header{background:#14532d;color:white;text-align:center;padding:25px}
+nav{background:#166534;padding:13px;text-align:center}
+nav a{color:white;text-decoration:none;margin:8px;font-weight:bold}
+.container{max-width:850px;margin:25px auto;padding:15px}
+.card{background:white;padding:22px;margin-bottom:18px;border-radius:12px;box-shadow:0 3px 12px #0001}
+h2{color:#166534}
+details{padding:14px;border-bottom:1px solid #ddd}
+summary{cursor:pointer;font-weight:bold}
+p{line-height:1.6}
+input,textarea{width:100%;padding:12px;margin:8px 0;border:1px solid #ccc;border-radius:6px;font:inherit}
+textarea{min-height:110px;resize:vertical}
+button{background:#166534;color:white;border:0;padding:12px 18px;border-radius:6px;cursor:pointer}
+.note{background:#e0f2e5;padding:12px;border-radius:8px}
+footer{text-align:center;padding:20px;color:#555}
+@media(max-width:600px){nav a{display:inline-block}}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Help Center</h1>
+<p>Carbon Credit Platform Support</p>
+</header>
+
+<nav>
+<a href="index.html">Dashboard</a>
+<a href="projects.html">Projects</a>
+<a href="verification.html">Verification</a>
+<a href="wallet.html">Wallet</a>
+<a href="portfolio.html">Portfolio</a>
+<a href="admin.html">Admin</a>
+<a href="help.html">Help</a>
+</nav>
+
+<div class="container">
+
+<div class="card">
+<h2>Welcome to Help Center</h2>
+<p>Yahan aapko Carbon Credit Platform use karne ke basic steps milenge.</p>
+<div class="note">
+<strong>Note:</strong> Ye website abhi demo version hai. Isme real carbon credits ya real-money transactions process nahi hote.
+</div>
+</div>
+
+<div class="card">
+<h2>Frequently Asked Questions</h2>
+
+<details>
+<summary>1. Carbon credit kya hota hai?</summary>
+<p>Carbon credit aam taur par ek metric tonne carbon dioxide equivalent (CO₂e) ke emission reduction ya removal ko represent karta hai. Credit ki quality uske verification aur rules par depend karti hai.</p>
+</details>
+
+<details>
+<summary>2. Projects page kaise use karein?</summary>
+<p>Projects page kholkar available projects dekhein. Project add karne ki facility page ke demo code par depend karti hai.</p>
+</details>
+
+<details>
+<summary>3. Verification request kaise bhejein?</summary>
+<p>Verification page kholein, required details bharein aur request submit karein. Demo me request browser ke local storage me save ho sakti hai.</p>
+</details>
+
+<details>
+<summary>4. Wallet me real paise hain?</summary>
+<p>Nahi. Wallet abhi demo hai. Isme dikhne wala balance real bank balance ya real carbon credit value nahi hai.</p>
+</details>
+
+<details>
+<summary>5. Admin panel kaise kholein?</summary>
+<p>Admin page par demo login use karein. Demo credentials real security provide nahi karte.</p>
+</details>
+
+<details>
+<summary>6. Data delete kyun ho sakta hai?</summary>
+<p>Demo data browser ke local storage me rehta hai. Browser data clear karne ya doosre browser/device par kholne se data unavailable ho sakta hai.</p>
+</details>
+</div>
+
+<div class="card">
+<h2>Contact / Feedback</h2>
+<p>Apna message likhein. Ye demo form message ko isi browser me save karega; email nahi bhejega.</p>
+
+<form id="contactForm">
+<label for="name">Your Name</label>
+<input id="name" type="text" placeholder="Enter your name" required>
+
+<label for="email">Email Address</label>
+<input id="email" type="email" placeholder="Enter your email" required>
+
+<label for="message">Your Message</label>
+<textarea id="message" placeholder="Write your message..." required></textarea>
+
+<button type="submit">Submit Feedback</button>
+</form>
+
+<p id="result" role="status"></p>
+</div>
+
+<div class="card">
+<h2>Saved Feedback</h2>
+<div id="feedbackList">No feedback submitted yet.</div>
+</div>
+
+</div>
+
+<footer>
+Carbon Credit Platform | Help Center
+</footer>
+
+<script>
+const FEEDBACK_KEY = "carbonHelpFeedback";
+
+function getFeedback(){
+  try{
+    const data = JSON.parse(localStorage.getItem(FEEDBACK_KEY) || "[]");
+    return Array.isArray(data) ? data : [];
+  }catch(e){
+    return [];
+  }
+}
+
+function renderFeedback(){
+  const list = document.getElementById("feedbackList");
+  const items = getFeedback();
+  list.innerHTML = "";
+
+  if(items.length === 0){
+    list.textContent = "No feedback submitted yet.";
+    return;
+  }
+
+  items.forEach(item => {
+    const box = document.createElement("div");
+    box.style.padding = "12px";
+    box.style.borderBottom = "1px solid #ddd";
+
+    const title = document.createElement("strong");
+    title.textContent = item.name + " (" + item.email + ")";
+
+    const message = document.createElement("p");
+    message.textContent = item.message;
+
+    const date = document.createElement("small");
+    date.textContent = item.date;
+
+    box.append(title, message, date);
+    list.appendChild(box);
+  });
+}
+
+document.getElementById("contactForm").addEventListener("submit", function(e){
+  e.preventDefault();
+
+  const entry = {
+    name: document.getElementById("name").value.trim(),
+    email: document.getElementById("email").value.trim(),
+    message: document.getElementById("message").value.trim(),
+    date: new Date().toLocaleString()
+  };
+
+  if(!entry.name || !entry.email || !entry.message){
+    alert("Saari details bharo.");
+    return;
+  }
+
+  const items = getFeedback();
+  items.unshift(entry);
+  localStorage.setItem(FEEDBACK_KEY, JSON.stringify(items));
+
+  this.reset();
+  document.getElementById("result").textContent =
+    "Feedback is browser me save ho gaya!";
+  renderFeedback();
+});
+
+renderFeedback();
+</script>
+
+</body>
+</html>

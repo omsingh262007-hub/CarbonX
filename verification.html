@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verification & Certificate</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f0f7f2;color:#183b2a}
+header{background:#14532d;color:white;text-align:center;padding:22px}
+nav{background:#166534;padding:14px;display:flex;justify-content:center;flex-wrap:wrap;gap:16px}
+nav a{color:white;text-decoration:none;font-weight:bold}
+.container{max-width:950px;margin:25px auto;padding:15px}
+.card{background:white;padding:22px;margin-bottom:20px;border-radius:12px;box-shadow:0 3px 12px #0001}
+input,textarea,button{width:100%;padding:12px;margin-top:10px;border:1px solid #ccd8cf;border-radius:7px;font-size:15px}
+button{background:#15803d;color:white;border:0;cursor:pointer;font-weight:bold}
+button:hover{background:#166534}
+.status{font-weight:bold;color:#a16207}
+.certificate{border:3px solid #15803d;padding:25px;text-align:center;margin-top:15px;background:#fbfffc}
+.small{font-size:13px;color:#647067}
+</style>
+</head>
+
+<body>
+<header>
+<h1>🛡️ Verification & Certificate</h1>
+<p>Carbon Credit Project Verification Portal</p>
+</header>
+
+<nav>
+<a href="index.html">Dashboard</a>
+<a href="project.html">Projects</a>
+<a href="verification.html">Verification</a>
+<a href="wallet.html">Wallet</a>
+<a href="portfolio.html">Portfolio</a>
+<a href="help.html">Help</a>
+</nav>
+
+<div class="container">
+
+<div class="card">
+<h2>📋 Submit Verification Request</h2>
+<form id="verifyForm">
+<input id="projectName" placeholder="Project Name" required>
+<input id="ownerName" placeholder="Project Owner Name" required>
+<textarea id="details" placeholder="Project details and evidence reference" required></textarea>
+<button type="submit">Submit for Verification</button>
+</form>
+<p class="small">Note: Submitting a request does not mean the project is officially verified.</p>
+</div>
+
+<div class="card">
+<h2>🔎 Verification Requests</h2>
+<div id="requestList">No requests submitted yet.</div>
+</div>
+
+<div class="card">
+<h2>📜 Certificate Lookup</h2>
+<input id="certificateId" placeholder="Enter certificate ID">
+<button type="button" id="lookupBtn">Find Certificate</button>
+<div id="certificateResult"></div>
+<p class="small">Only certificates approved by an authorized verifier should be treated as official.</p>
+</div>
+
+</div>
+
+<script>
+const form=document.getElementById("verifyForm");
+const requestList=document.getElementById("requestList");
+const result=document.getElementById("certificateResult");
+
+let requests=[];
+try{
+requests=JSON.parse(localStorage.getItem("carbonVerificationRequests")||"[]");
+if(!Array.isArray(requests)) requests=[];
+}catch(e){requests=[];}
+
+function renderRequests(){
+requestList.replaceChildren();
+
+if(requests.length===0){
+requestList.textContent="No requests submitted yet.";
+return;
+}
+
+requests.forEach(function(item){
+const card=document.createElement("div");
+card.className="card";
+
+const title=document.createElement("h3");
+title.textContent=item.project;
+
+const owner=document.createElement("p");
+owner.textContent="Owner: "+item.owner;
+
+const id=document.createElement("p");
+id.textContent="Request ID: "+item.id;
+
+const status=document.createElement("p");
+status.className="status";
+status.textContent="Status: "+item.status;
+
+card.append(title,owner,id,status);
+
+if(item.status==="Approved" && item.certificateId){
+const btn=document.createElement("button");
+btn.textContent="View Certificate";
+btn.addEventListener("click",function(){
+showCertificate(item.certificateId);
+});
+card.appendChild(btn);
+}
+
+requestList.appendChild(card);
+});
+}
+
+form.addEventListener("submit",function(event){
+event.preventDefault();
+
+const item={
+id:"REQ-"+Date.now(),
+project:document.getElementById("projectName").value.trim(),
+owner:document.getElementById("ownerName").value.trim(),
+details:document.getElementById("details").value.trim(),
+status:"Pending",
+certificateId:""
+};
+
+if(!item.project||!item.owner||!item.details)return;
+
+requests.push(item);
+localStorage.setItem("carbonVerificationRequests",JSON.stringify(requests));
+renderRequests();
+form.reset();
+alert("Verification request submitted.");
+});
+
+function showCertificate(id){
+const item=requests.find(function(r){
+return r.certificateId===id && r.status==="Approved";
+});
+
+result.replaceChildren();
+
+if(!item){
+result.textContent="Certificate not found or not approved.";
+return;
+}
+
+const box=document.createElement("div");
+box.className="certificate";
+
+const title=document.createElement("h2");
+title.textContent="Certificate Record";
+
+const subtitle=document.createElement("p");
+subtitle.textContent="Carbon Credit Project";
+
+const name=document.createElement("h3");
+name.textContent=item.project;
+
+const owner=document.createElement("p");
+owner.textContent="Project Owner: "+item.owner;
+
+const cert=document.createElement("p");
+cert.textContent="Certificate ID: "+item.certificateId;
+
+const note=document.createElement("p");
+note.textContent="Status: Approved in this demo";
+
+const disclaimer=document.createElement("p");
+disclaimer.className="small";
+disclaimer.textContent="Demo record only; not an official carbon credit certificate.";
+
+const download=document.createElement("button");
+download.textContent="Download Record";
+download.addEventListener("click",function(){
+const text=[
+"CARBON CREDIT PROJECT - DEMO RECORD",
+"Project: "+item.project,
+"Owner: "+item.owner,
+"Certificate ID: "+item.certificateId,
+"Status: Approved in this demo",
+"Not an official carbon credit certificate."
+].join("\n");
+
+const blob=new Blob([text],{type:"text/plain"});
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");
+a.href=url;
+a.download=item.certificateId+".txt";
+a.click();
+URL.revokeObjectURL(url);
+});
+
+box.append(title,subtitle,name,owner,cert,note,disclaimer,download);
+result.appendChild(box);
+}
+
+document.getElementById("lookupBtn").addEventListener("click",function(){
+const id=document.getElementById("certificateId").value.trim();
+showCertificate(id);
+});
+
+renderRequests();
+</script>
+</body>
+</html>

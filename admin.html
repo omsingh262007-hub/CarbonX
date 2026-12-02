@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel - Carbon Credit</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f0f7f1;color:#183b27}
+header{background:#14532d;color:white;padding:22px;text-align:center}
+nav{background:#166534;padding:13px;text-align:center}
+nav a{color:white;text-decoration:none;margin:8px;font-weight:bold}
+.container{max-width:1000px;margin:25px auto;padding:15px}
+.card{background:white;padding:20px;margin-bottom:20px;border-radius:12px;box-shadow:0 3px 12px #0001}
+h2{color:#166534}
+input{width:100%;padding:11px;margin:8px 0;border:1px solid #ccc;border-radius:6px}
+button{padding:9px 13px;border:0;border-radius:6px;color:white;cursor:pointer;margin:4px}
+.approve{background:#15803d}
+.reject{background:#dc2626}
+.delete{background:#555}
+.login{background:#166534}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px;border-bottom:1px solid #ddd;text-align:left}
+.status{font-weight:bold}
+.notice{color:#b91c1c}
+@media(max-width:600px){table{font-size:12px}th,td{padding:6px}nav a{display:inline-block}}
+</style>
+</head>
+
+<body>
+<header>
+<h1>Admin Panel</h1>
+<p>Carbon Credit Management</p>
+</header>
+
+<nav>
+<a href="index.html">Dashboard</a>
+<a href="projects.html">Projects</a>
+<a href="verification.html">Verification</a>
+<a href="wallet.html">Wallet</a>
+<a href="portfolio.html">Portfolio</a>
+<a href="admin.html">Admin</a>
+</nav>
+
+<div class="container">
+
+<div class="card" id="loginCard">
+<h2>Admin Login</h2>
+<p class="notice">Demo only — real security ke liye server-side authentication zaroori hai.</p>
+
+<form id="loginForm">
+<label>Username</label>
+<input id="username" required placeholder="Enter username">
+
+<label>Password</label>
+<input id="password" type="password" required placeholder="Enter password">
+
+<button class="login" type="submit">Login</button>
+</form>
+</div>
+
+<div id="adminPanel" style="display:none">
+
+<div class="card">
+<h2>Verification Requests</h2>
+<p>Total Requests: <b id="total">0</b></p>
+<div style="overflow-x:auto">
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Project</th>
+<th>Credits</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="requests"></tbody>
+</table>
+</div>
+<p id="empty">Abhi koi verification request nahi hai.</p>
+<button class="delete" id="logout">Logout</button>
+</div>
+
+<div class="card">
+<h2>Project List</h2>
+<div id="projectList"></div>
+</div>
+
+</div>
+</div>
+
+<script>
+const DEMO_USER = "admin";
+const DEMO_PASS = "admin123";
+
+const REQUEST_KEY = "carbonVerificationRequests";
+const PROJECT_KEY = "carbonProjects";
+
+function getData(key){
+  try{
+    const data = JSON.parse(localStorage.getItem(key) || "[]");
+    return Array.isArray(data) ? data : [];
+  }catch(e){
+    return [];
+  }
+}
+
+function login(){
+  document.getElementById("loginCard").style.display = "none";
+  document.getElementById("adminPanel").style.display = "block";
+  renderRequests();
+  renderProjects();
+}
+
+document.getElementById("loginForm").addEventListener("submit",function(e){
+  e.preventDefault();
+
+  const user = document.getElementById("username").value.trim();
+  const pass = document.getElementById("password").value;
+
+  if(user === DEMO_USER && pass === DEMO_PASS){
+    login();
+  }else{
+    alert("Username ya password galat hai!");
+  }
+});
+
+function renderRequests(){
+  const data = getData(REQUEST_KEY);
+  const tbody = document.getElementById("requests");
+  tbody.innerHTML = "";
+
+  document.getElementById("total").textContent = data.length;
+  document.getElementById("empty").style.display =
+    data.length ? "none" : "block";
+
+  data.forEach((item,index)=>{
+    const tr = document.createElement("tr");
+
+    function cell(value){
+      const td = document.createElement("td");
+      td.textContent = value == null ? "" : String(value);
+      tr.appendChild(td);
+      return td;
+    }
+
+    cell(item.name || item.fullName || "N/A");
+    cell(item.project || item.projectName || "N/A");
+    cell(item.credits || item.amount || "N/A");
+
+    const statusCell = cell(item.status || "Pending");
+    statusCell.className = "status";
+
+    const actionCell = document.createElement("td");
+
+    const approveBtn = document.createElement("button");
+    approveBtn.textContent = "Approve";
+    approveBtn.className = "approve";
+    approveBtn.onclick = ()=>updateStatus(index,"Approved");
+
+    const rejectBtn = document.createElement("button");
+    rejectBtn.textContent = "Reject";
+    rejectBtn.className = "reject";
+    rejectBtn.onclick = ()=>updateStatus(index,"Rejected");
+
+    actionCell.append(approveBtn,rejectBtn);
+    tr.appendChild(actionCell);
+    tbody.appendChild(tr);
+  });
+}
+
+function updateStatus(index,status){
+  const data = getData(REQUEST_KEY);
+  if(!data[index]) return;
+
+  data[index].status = status;
+  localStorage.setItem(REQUEST_KEY,JSON.stringify(data));
+
+  renderRequests();
+  alert("Request status: " + status);
+}
+
+function renderProjects(){
+  const projects = getData(PROJECT_KEY);
+  const box = document.getElementById("projectList");
+  box.innerHTML = "";
+
+  if(!projects.length){
+    box.textContent = "Koi saved project nahi mila.";
+    return;
+  }
+
+  projects.forEach(project=>{
+    const p = document.createElement("p");
+    p.textContent = (project.name || project.title || "Project") +
+      " — " + (project.credits || project.amount || "N/A") + " credits";
+    box.appendChild(p);
+  });
+}
+
+document.getElementById("logout").addEventListener("click",()=>{
+  document.getElementById("adminPanel").style.display = "none";
+  document.getElementById("loginCard").style.display = "block";
+  document.getElementById("loginForm").reset();
+});
+</script>
+</body>
+</html>
